@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>施宇牌马原刷题通 · 挖空自测</title>
+<style>
+  :root{
+    --bg:#f4f6f3; --card:#ffffff; --ink:#22302a; --sub:#6b7a72;
+    --green:#2f7d5b; --green-d:#236047; --green-l:#e7f1ec;
+    --amber:#b97a2e; --amber-l:#faf0e0; --red:#c0453b; --red-l:#fbeae8;
+    --line:#e2e8e3; --shadow:0 2px 10px rgba(34,48,42,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;font-size:16px}
+  .wrap{max-width:680px;margin:0 auto;padding:14px 14px 60px}
+  header{text-align:center;padding:14px 0 10px}
+  header h1{font-size:22px;color:var(--green-d);letter-spacing:1px}
+  header p{font-size:13px;color:var(--sub);margin-top:4px}
+  .tabs{display:flex;gap:8px;margin:12px 0}
+  .tab{flex:1;text-align:center;padding:10px 0;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--sub);font-size:15px;cursor:pointer;user-select:none}
+  .tab.active{background:var(--green);color:#fff;border-color:var(--green)}
+  .panel{display:none}
+  .panel.active{display:block}
+  .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chip{padding:6px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--sub);cursor:pointer;user-select:none}
+  .chip.active{background:var(--green-l);border-color:var(--green);color:var(--green-d);font-weight:600}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .btn{display:inline-block;padding:10px 22px;border-radius:10px;border:none;background:var(--green);color:#fff;font-size:16px;cursor:pointer}
+  .btn.ghost{background:var(--card);color:var(--green-d);border:1px solid var(--green)}
+  .btn.small{padding:6px 14px;font-size:14px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .toggle{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--sub);cursor:pointer;user-select:none}
+  .progress{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:10px 0}
+  .progress i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+  .qmeta{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-bottom:8px}
+  .qtext{font-size:17px;line-height:2;margin-bottom:14px}
+  .blank{display:inline-block;min-width:96px;border:none;border-bottom:2px solid var(--green);background:var(--green-l);padding:2px 8px;margin:0 4px;font-size:16px;color:var(--green-d);text-align:center;outline:none;border-radius:6px 6px 0 0}
+  .blank:focus{border-bottom-color:var(--green-d);background:#dcebe3}
+  .blank.wrong{border-bottom-color:var(--red);background:var(--red-l);color:var(--red)}
+  .blank.right{border-bottom-color:var(--green);background:var(--green-l);color:var(--green-d)}
+  .feedback{border-radius:10px;padding:12px 14px;margin-top:12px;font-size:15px;display:none}
+  .feedback.ok{background:var(--green-l);color:var(--green-d);display:block}
+  .feedback.no{background:var(--red-l);color:var(--red);display:block}
+  .feedback .ans{margin-top:6px;font-weight:600}
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+  .koujue{background:var(--amber-l);border-left:4px solid var(--amber);border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+  .koujue b{color:var(--amber)}
+  .tip{font-size:14px;color:var(--sub);margin-top:8px}
+  .wrong-item{border-bottom:1px dashed var(--line);padding:12px 0}
+  .wrong-item:last-child{border-bottom:none}
+  .wrong-item .qtext{font-size:15px;margin-bottom:8px}
+  .empty{text-align:center;color:var(--sub);padding:40px 0;font-size:15px}
+  .focus-mode .hide-in-focus{display:none!important}
+  .focus-mode .qtext{font-size:19px}
+  .stat{font-size:14px;color:var(--sub);text-align:center;margin-bottom:10px}
+  .note{font-size:12.5px;color:var(--sub);text-align:center;margin-top:18px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>施宇牌马原刷题通</h1>
+    <p>2023版马工程笔记 · 挖空自测 · 逐字一致 · 错一空整题错进错题本</p>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="quiz">挖空自测</div>
+    <div class="tab" data-tab="koujue">口诀速记</div>
+    <div class="tab" data-tab="wrong">错题本</div>
+  </div>
+
+  <!-- 自测 -->
+  <div class="panel active" id="panel-quiz">
+    <div class="card hide-in-focus">
+      <div class="chips" id="chips"></div>
+      <div class="row">
+        <label class="toggle"><input type="checkbox" id="shuffle" checked> 乱序出题</label>
+        <label class="toggle"><input type="checkbox" id="focus"> 专注模式</label>
+        <button class="btn small ghost" id="startBtn">开始 / 重新开始</button>
+      </div>
+      <div class="stat" id="stat"></div>
+    </div>
+
+    <div class="card" id="quizCard" style="display:none">
+      <div class="qmeta hide-in-focus">
+        <span id="qChapter"></span>
+        <span id="qIndex"></span>
+      </div>
+      <div class="progress hide-in-focus"><i id="bar"></i></div>
+      <div class="qtext" id="qText"></div>
+      <div id="inputs"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="nav">
+        <button class="btn ghost small" id="prevBtn">上一题</button>
+        <button class="btn" id="submitBtn">提交判定</button>
+        <button class="btn ghost small" id="nextBtn">下一题</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 口诀 -->
+  <div class="panel" id="panel-koujue">
+    <div class="card" id="koujueList"></div>
+  </div>
+
+  <!-- 错题本 -->
+  <div class="panel" id="panel-wrong">
+    <div class="card">
+      <div class="row">
+        <span class="stat" id="wrongStat" style="margin:0;flex:1"></span>
+        <button class="btn ghost small" id="clearWrong">清空错题本</button>
+      </div>
+      <div id="wrongList"></div>
+    </div>
+  </div>
+
+  <p class="note">单文件离线版，答题记录只存本浏览器，不同步。题目全部来自你的飞书《马克思主义基本原理（2023版）完整笔记》，答案逐字取自笔记。</p>
+</div>
+
+<script>
+// ===== 题库（答案逐字取自笔记）=====
+const BANK = [
+ {ch:"导论",q:"马克思主义哲学是____，政治经济学是主体内容，科学社会主义是核心归宿和落脚点。",a:["世界观和方法论基础"]},
+ {ch:"导论",q:"马克思主义的五个基本特征：科学性、革命性、____、人民性、发展性。",a:["实践性"]},
+ {ch:"导论",q:"____是马克思主义理论区别于其他理论的显著特征，是首要和基本的观点。",a:["实践性"]},
+ {ch:"导论",q:"人民性是马克思主义的____，是最鲜明的品格。",a:["政治立场"]},
+ {ch:"导论",q:"马克思批判地吸收了黑格尔辩证法的____和费尔巴哈唯物主义的____。",a:["合理内核","基本内核"]},
+ {ch:"导论",q:"马克思主义产生的阶级基础是____作为独立政治力量登上历史舞台。",a:["无产阶级"]},
+
+ {ch:"第一章",q:"物质的唯一特性是____；物质的根本属性和存在方式是____。",a:["客观实在性","运动"]},
+ {ch:"第一章",q:"静止是____的，运动是____的。",a:["相对","绝对"]},
+ {ch:"第一章",q:"时间的特点是____，空间的特点是____。",a:["一维性","三维性"]},
+ {ch:"第一章",q:"意识是人脑的____和属性，是客观世界的____。",a:["机能","主观映象"]},
+ {ch:"第一章",q:"____在意识的产生和发展中起着决定性的作用，____是意识的物质外壳。",a:["劳动","语言"]},
+ {ch:"第一章",q:"____是正确发挥主观能动性的前提；____是客观规律性与主观能动性统一的基础。",a:["尊重客观规律","实践"]},
+ {ch:"第一章",q:"世界的真正统一性在于它的____。",a:["物质性"]},
+ {ch:"第一章",q:"联系的特点：客观性、普遍性、____、条件性。",a:["多样性"]},
+ {ch:"第一章",q:"发展的实质是____的产生和____的灭亡。",a:["新事物","旧事物"]},
+ {ch:"第一章",q:"五对范畴：内容与形式、____、原因与结果、必然与偶然、可能与现实。",a:["本质与现象"]},
+ {ch:"第一章",q:"____是从反面歪曲表现本质的现象，它是客观的；错觉是主观的。",a:["假象"]},
+ {ch:"第一章",q:"____规律是唯物辩证法的实质和核心。",a:["对立统一"]},
+ {ch:"第一章",q:"矛盾问题的精髓：共性寓于____之中。",a:["个性"]},
+ {ch:"第一章",q:"事物的性质是由主要矛盾的____决定的；方法论是坚持“两点论”和“____”的统一。",a:["主要方面","重点论"]},
+ {ch:"第一章",q:"____是质变的必要准备，____是量变的必然结果。",a:["量变","质变"]},
+ {ch:"第一章",q:"辩证否定的实质是“____”，即新事物对旧事物既批判又继承。",a:["扬弃"]},
+ {ch:"第一章",q:"否定之否定规律：事物发展是螺旋式上升或____，是前进性和曲折性的统一。",a:["波浪式前进"]},
+
+ {ch:"第二章",q:"实践的基本结构三要素：实践主体、实践客体、____。",a:["实践中介"]},
+ {ch:"第二章",q:"实践的基本特征：客观物质性、____、社会历史性。",a:["自觉能动性"]},
+ {ch:"第二章",q:"____实践是最基本的实践活动，决定着社会的根本面貌和发展方向。",a:["物质生产"]},
+ {ch:"第二章",q:"实践是认识的来源、发展的动力、认识的目的，也是检验认识真理性的____。",a:["唯一标准"]},
+ {ch:"第二章",q:"认识是主体在实践基础上对客体的____。",a:["能动反映"]},
+ {ch:"第二章",q:"感性认识的形式是感觉、知觉、____；理性认识的形式是概念、判断、____。",a:["表象","推理"]},
+ {ch:"第二章",q:"认识过程的第二次飞跃是从认识到____，它比第一次飞跃更重要。",a:["实践"]},
+ {ch:"第二章",q:"认识运动总规律：实践、认识、____、再认识，循环往复以至无穷。",a:["再实践"]},
+ {ch:"第二章",q:"真理的客观性决定了真理的____性，同一条件下对同一客观事物的真理性认识只能有一个。",a:["一元"]},
+ {ch:"第二章",q:"真理的绝对性和相对性不是两个不同的真理，而是____的两重属性。",a:["同一客观真理"]},
+ {ch:"第二章",q:"____是检验真理的唯一标准。",a:["实践"]},
+ {ch:"第二章",q:"价值的基本特性：客观性、主体性、____、多维性。",a:["社会历史性"]},
+
+ {ch:"第三章",q:"社会存在中，____是社会历史发展的决定力量。",a:["物质生产方式"]},
+ {ch:"第三章",q:"社会意识相对独立性的突出表现是社会意识对社会存在的____。",a:["能动的反作用"]},
+ {ch:"第三章",q:"生产力中最活跃的因素是____；生产工具是生产力发展水平的____。",a:["劳动者","客观尺度"]},
+ {ch:"第三章",q:"科学技术是先进生产力的集中体现和主要标志，是____。",a:["第一生产力"]},
+ {ch:"第三章",q:"____关系是最基本的、具有决定意义的方面，是生产关系的基础。",a:["生产资料所有制"]},
+ {ch:"第三章",q:"国家的实质是一个阶级统治另一个阶级的____。",a:["工具"]},
+ {ch:"第三章",q:"社会基本矛盾是社会发展的____动力；阶级斗争是阶级社会发展的____动力。",a:["根本","直接"]},
+ {ch:"第三章",q:"人民群众是社会物质财富的创造者、社会精神财富的创造者、社会变革的____。",a:["决定力量"]},
+
+ {ch:"第四章",q:"使用价值是商品的____属性，价值是商品的____属性。",a:["自然","社会"]},
+ {ch:"第四章",q:"____劳动创造商品的使用价值，____劳动形成商品的价值；劳动二重性是理解政治经济学的枢纽。",a:["具体","抽象"]},
+ {ch:"第四章",q:"商品的价值量由生产商品的____决定；单位商品价值量与社会劳动生产率成____比。",a:["社会必要劳动时间","反"]},
+ {ch:"第四章",q:"价值规律的表现形式是商品的价格围绕商品的____自发波动。",a:["价值"]},
+ {ch:"第四章",q:"以私有制为基础的商品经济的基本矛盾是____和____的矛盾。",a:["私人劳动","社会劳动"]},
+ {ch:"第四章",q:"劳动力商品的使用价值是____的源泉，它在消费过程中能够创造新价值。",a:["价值"]},
+ {ch:"第四章",q:"____资本是剩余价值的唯一源泉；____资本通过具体劳动转移原有价值，不发生量的变化。",a:["可变","不变"]},
+ {ch:"第四章",q:"剩余价值率 m' = ____（用字母表示，m 为剩余价值，v 为可变资本）。",a:["m/v"]},
+ {ch:"第四章",q:"相对剩余价值靠提高____劳动生产率、缩短必要劳动时间获得；超额剩余价值是____企业率先提高劳动生产率的结果。",a:["全社会","个别"]},
+ {ch:"第四章",q:"资本积累就是把剩余价值转化为资本，或者说剩余价值的____。",a:["资本化"]},
+ {ch:"第四章",q:"产业资本循环中，____阶段是决定性阶段，对应职能形式是生产资本。",a:["生产"]},
+ {ch:"第四章",q:"资本主义工资的本质是____的价值或价格；剩余价值是利润的____，利润是剩余价值的转化形式。",a:["劳动力","本质"]},
+ {ch:"第四章",q:"资本主义经济危机的本质特征是生产____过剩，其根源是资本主义的____。",a:["相对","基本矛盾"]},
+
+ {ch:"第五章",q:"金融资本是由工业垄断资本和____垄断资本融合在一起形成的；____是操纵国民经济命脉、实际控制国家政权的少数垄断资本家集团。",a:["银行","金融寡头"]},
+ {ch:"第五章",q:"国家垄断资本主义的实质是私人垄断资本利用____来为其发展服务的手段。",a:["国家机器"]},
+
+ {ch:"第六章",q:"科学社会主义创立的标志是1848年《____》的发表；社会主义从理论到现实是1917年俄国____的胜利。",a:["共产党宣言","十月革命"]},
+ {ch:"第六章",q:"空想社会主义的代表人物是圣西门、____、欧文。",a:["傅立叶"]},
+
+ {ch:"第七章",q:"共产主义社会中，物质财富极大丰富，消费资料____分配；实现每个人自由而全面的发展。",a:["按需"]}
+];
+
+const KOUJUE = [
+ {t:"社阶思",d:"社会根源看矛盾，阶级基础看工人，思想渊源看三家（德哲、英经、空想社）。"},
+ {t:"科革实人发",d:"科学、革命、实践、人民、发展。"},
+ {t:"内本原必可",d:"内容形式、本质现象、原因结果、必然偶然、可能现实。"},
+ {t:"三大规律",d:"对立统一看动力，质量互变看状态，否定之否定看方向道路。"},
+ {t:"具使抽价",d:"具体劳动创造使用价值，抽象劳动形成价值。劳动二重性决定商品二因素。"},
+ {t:"发展动力",d:"基本矛盾是根本，阶级斗争是直接，革命是质变，改革是量变，科技是杠杆。"}
+];
+
+const YICUO = [
+ "共性寓于个性之中（不是个性寓于共性）。",
+ "假象≠错觉：假象是客观的，是事物本身的表现；错觉是主观的，是人的感觉错误。",
+ "相对剩余价值＝全社会劳动生产率普遍提高；超额剩余价值＝个别企业率先提高劳动生产率。",
+ "真理的绝对性和相对性是同一客观真理的两重属性，不是两个不同的真理。",
+ "物质的唯一特性是客观实在性；根本属性和存在方式是运动，两个“最”不要混。"
+];
+
+// 为每题分配 id
+BANK.forEach((b,i)=>b.id=i);
+
+// ===== 状态 =====
+const LS_WRONG = "mayuan_wrong_v1";
+let wrong = JSON.parse(localStorage.getItem(LS_WRONG) || "[]");
+let queue = [], idx = 0, answered = false, currentCh = "全部";
+
+function norm(s){
+  return (s||"").toString()
+    .replace(/\s+/g,"")
+    .replace(/[Ａ-Ｚａ-ｚ０-９]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0xFEE0))
+    .replace(/[，。；：、（）“”‘’]/g,m=>({"，":",","。":".","；":";","：":":","、":",","（":"(","）":")","“":'"',"”":'"',"‘":"'","’":"'"}[m]||m))
+    .replace(/／/g,"/").replace(/\\/g,"/")
+    .toLowerCase();
+}
+
+function saveWrong(){ localStorage.setItem(LS_WRONG, JSON.stringify(wrong)); }
+
+// ===== 章节 chips =====
+const chapters = ["全部",...Array.from(new Set(BANK.map(b=>b.ch)))];
+const chipsEl = document.getElementById("chips");
+chapters.forEach(c=>{
+  const d=document.createElement("div");
+  d.className="chip"+(c===currentCh?" active":"");
+  d.textContent=c;
+  d.onclick=()=>{currentCh=c;document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));d.classList.add("active");buildQueue();};
+  chipsEl.appendChild(d);
+});
+
+function buildQueue(){
+  let list = BANK.filter(b=>currentCh==="全部"||b.ch===currentCh);
+  if(document.getElementById("shuffle").checked){
+    list = list.slice().sort(()=>Math.random()-0.5);
+  }
+  queue = list; idx = 0;
+  document.getElementById("stat").textContent = `本卷 ${queue.length} 题 · 错题本 ${wrong.length} 题`;
+  if(queue.length){ showQ(); } else { document.getElementById("quizCard").style.display="none"; }
+}
+
+function showQ(){
+  answered=false;
+  const b=queue[idx];
+  document.getElementById("quizCard").style.display="block";
+  document.getElementById("qChapter").textContent=b.ch;
+  document.getElementById("qIndex").textContent=`第 ${idx+1} / ${queue.length} 题`;
+  document.getElementById("bar").style.width=(idx/queue.length*100)+"%";
+  const fb=document.getElementById("feedback"); fb.className="feedback"; fb.innerHTML="";
+  // 题干 + 输入框（输入框直接嵌在题干里）
+  const parts=b.q.split("____");
+  const qt=document.getElementById("qText"); qt.innerHTML="";
+  parts.forEach((p,i)=>{
+    qt.appendChild(document.createTextNode(p));
+    if(i<parts.length-1){
+      const inp=document.createElement("input");
+      inp.className="blank"; inp.type="text"; inp.dataset.i=i;
+      inp.style.minWidth = (b.a[i].length*1.1+24)+"px";
+      qt.appendChild(inp);
+    }
+  });
+  document.getElementById("submitBtn").disabled=false;
+  document.getElementById("prevBtn").disabled = idx===0;
+  document.getElementById("nextBtn").disabled = idx===queue.length-1;
+  setTimeout(()=>{const f=qt.querySelector("input");if(f)f.focus();},50);
+}
+
+function judge(){
+  const b=queue[idx];
+  const inputs=[...document.querySelectorAll("#qText .blank")];
+  let allOk=true; const results=[];
+  inputs.forEach((inp,i)=>{
+    const ok = norm(inp.value)===norm(b.a[i]);
+    results.push(ok);
+    inp.classList.add(ok?"right":"wrong");
+    if(!ok) allOk=false;
+  });
+  const fb=document.getElementById("feedback");
+  if(allOk){
+    fb.className="feedback ok";
+    fb.innerHTML="✅ 全部正确！";
+    // 答对则从错题本移除
+    const wi=wrong.indexOf(b.id);
+    if(wi>=0){wrong.splice(wi,1);saveWrong();}
+  }else{
+    fb.className="feedback no";
+    fb.innerHTML="❌ 有错空，整题判错，已进错题本。<div class='ans'>正确答案："+b.a.map((x,i)=>`第${i+1}空：${x}`).join("　")+"</div>";
+    if(!wrong.includes(b.id)){wrong.push(b.id);saveWrong();}
+  }
+  document.getElementById("submitBtn").disabled=true;
+  answered=true;
+  document.getElementById("stat").textContent=`本卷 ${queue.length} 题 · 错题本 ${wrong.length} 题`;
+}
+
+document.getElementById("submitBtn").onclick=judge;
+document.getElementById("nextBtn").onclick=()=>{if(idx<queue.length-1){idx++;showQ();}};
+document.getElementById("prevBtn").onclick=()=>{if(idx>0){idx--;showQ();}};
+document.getElementById("startBtn").onclick=buildQueue;
+document.getElementById("focus").onchange=e=>document.body.classList.toggle("focus-mode",e.target.checked);
+
+// 回车提交
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter" && document.getElementById("panel-quiz").classList.contains("active") && !answered){judge();}
+});
+
+// ===== 口诀 =====
+const kj=document.getElementById("koujueList");
+KOUJUE.forEach(k=>{
+  const d=document.createElement("div");d.className="koujue";
+  d.innerHTML=`<b>${k.t}</b>　${k.d}`;
+  kj.appendChild(d);
+});
+const yc=document.createElement("div");yc.className="koujue";yc.style.background="var(--red-l)";yc.style.borderLeftColor="var(--red)";
+yc.innerHTML="<b style='color:var(--red)'>易混点</b><br>"+YICUO.map(x=>"· "+x).join("<br>");
+kj.appendChild(yc);
+
+// ===== 错题本 =====
+function renderWrong(){
+  const list=document.getElementById("wrongList");
+  document.getElementById("wrongStat").textContent=`错题本 ${wrong.length} 题`;
+  list.innerHTML="";
+  if(!wrong.length){list.innerHTML='<div class="empty">还没有错题，去自测吧。</div>';return;}
+  wrong.forEach(id=>{
+    const b=BANK.find(x=>x.id===id);
+    if(!b)return;
+    const d=document.createElement("div");d.className="wrong-item";
+    d.innerHTML=`<div class="qtext">【${b.ch}】${b.q.replace(/____/g,"＿＿")}</div>
+      <div class="tip">正确答案：${b.a.join("　")}</div>
+      <button class="btn small ghost" style="margin-top:8px" data-id="${id}">重做此题</button>`;
+    d.querySelector("button").onclick=()=>{
+      // 跳到自测并只做这题
+      currentCh="全部";
+      queue=[b];idx=0;
+      document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+      document.querySelector('.tab[data-tab="quiz"]').classList.add("active");
+      document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+      document.getElementById("panel-quiz").classList.add("active");
+      showQ();
+    };
+    list.appendChild(d);
+  });
+}
+document.getElementById("clearWrong").onclick=()=>{
+  if(confirm("确定清空错题本？")){wrong=[];saveWrong();renderWrong();}
+};
+
+// ===== tabs =====
+document.querySelectorAll(".tab").forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+    t.classList.add("active");
+    document.getElementById("panel-"+t.dataset.tab).classList.add("active");
+    if(t.dataset.tab==="wrong")renderWrong();
+  };
+});
+
+// 初始化
+buildQueue();
+renderWrong();
+</script>
+</body>
+</html>
