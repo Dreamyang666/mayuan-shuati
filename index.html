@@ -431,6 +431,14 @@ function memOf(key){
 }
 function isLearned(ci,k){ return ST.learned.indexOf(ci + '|' + k) >= 0; }
 
+function reciteList(ci){
+  if (ci === -1){
+    const out = [];
+    DATA.forEach((c,i)=>(c.e||[]).forEach((q,k)=>out.push({ci:i, k, q})));
+    return out;
+  }
+  return ((DATA[ci].e)||[]).map((q,k)=>({ci, k, q}));
+}
 function shuffleIdx(n){
   const a = Array.from({length:n}, (_,i)=>i);
   for (let i = n-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
@@ -438,11 +446,11 @@ function shuffleIdx(n){
 }
 function toggleShuffle(){
   RC.shuffle = !RC.shuffle;
-  RC.order = RC.shuffle ? shuffleIdx(((DATA[RC.ci].e)||[]).length) : null;
+  RC.order = RC.shuffle ? shuffleIdx(reciteList(RC.ci).length) : null;
   render();
 }
 function reshuffle(){
-  RC.order = shuffleIdx(((DATA[RC.ci].e)||[]).length);
+  RC.order = shuffleIdx(reciteList(RC.ci).length);
   render();
 }
 function pickChapter(i){
@@ -450,20 +458,21 @@ function pickChapter(i){
   render();
 }
 function renderRecite(){
-  const c = DATA[RC.ci];
-  const list = c.e || [];
-  const learnedCount = list.filter((q,k)=>isLearned(RC.ci,k)).length;
-  if (RC.shuffle && (!RC.order || RC.order.length !== list.length)) RC.order = shuffleIdx(list.length);
-  const order = RC.shuffle ? RC.order : list.map((_,k)=>k);
-  const shown = order.map(k=>({q:list[k], k}))
-    .filter(x => RC.filter === 'all' || (RC.filter === 'unlearned' ? !isLearned(RC.ci,x.k) : isLearned(RC.ci,x.k)));
-  const pct = list.length ? Math.round(learnedCount/list.length*100) : 0;
+  const all = reciteList(RC.ci);
+  const isAll = RC.ci === -1;
+  const learnedCount = all.filter(x=>isLearned(x.ci,x.k)).length;
+  if (RC.shuffle && (!RC.order || RC.order.length !== all.length)) RC.order = shuffleIdx(all.length);
+  const order = RC.shuffle ? RC.order : all.map((_,i)=>i);
+  const shown = order.map(i=>all[i])
+    .filter(x => RC.filter === 'all' || (RC.filter === 'unlearned' ? !isLearned(x.ci,x.k) : isLearned(x.ci,x.k)));
+  const pct = all.length ? Math.round(learnedCount/all.length*100) : 0;
 
   $('root').innerHTML = `
   <div class="wrap">
     <div class="card">
       <h2>章节<em>点击切换</em></h2>
       <div class="chips">
+        <button class="chip sm ${isAll?'on':''}" onclick="pickChapter(-1)">全部章节</button>
         ${DATA.map((cc,i)=>`<button class="chip sm ${RC.ci===i?'on':''} ${cc.e.length?'':'off'}" onclick="pickChapter(${i})">${esc(shortChapter(cc.t))}</button>`).join('')}
       </div>
       <div class="chips" style="margin-top:10px">
@@ -473,21 +482,21 @@ function renderRecite(){
         <button class="chip sm ${RC.shuffle?'on':''}" onclick="toggleShuffle()">乱序</button>
         ${RC.shuffle ? `<button class="chip sm" onclick="reshuffle()">换一组顺序</button>` : ''}
       </div>
-      ${RC.shuffle ? '<p class="essay-tip" style="margin:8px 0 0">乱序模式：本章题目已打乱顺序，题号按乱序后的位置显示。</p>' : ''}
-      <div class="bar-top" style="margin-top:14px"><span>本章背诵进度</span><span>${learnedCount} / ${list.length}</span></div>
+      ${RC.shuffle ? `<p class="essay-tip" style="margin:8px 0 0">${isAll ? '乱序模式：全部题目已整体打乱顺序，题号按乱序后的位置显示。' : '乱序模式：本章题目已打乱顺序，题号按乱序后的位置显示。'}</p>` : ''}
+      <div class="bar-top" style="margin-top:14px"><span>${isAll?'全部背诵进度':'本章背诵进度'}</span><span>${learnedCount} / ${all.length}</span></div>
       <div class="bar mem"><i style="width:${pct}%"></i></div>
-      <p class="essay-tip">背法：先看题默背 → 点“首字提示”顺思路 → “逐句显示”核对每句 → 说全了再点“标记已背”。</p>
+      <p class="essay-tip">背法：先看题默背 → 点“首字提示”顺思路 → “逐句显示”核对每句 → 说全了再点“标记已背”。${isAll?'':'想通篇乱序背，切到“全部章节”再点“乱序”。'}</p>
     </div>
-    ${shown.length ? shown.map(({q,k},p)=>`
+    ${shown.length ? shown.map((x,p)=>`
       <div class="mcard">
-        <p class="mq">${RC.shuffle ? p+1 : k+1}. ${esc(q.q)}</p>
+        <p class="mq">${(RC.shuffle || isAll) ? p+1 : x.k+1}. ${isAll ? `<span style="color:var(--sub);font-size:13px">【${esc(shortChapter(DATA[x.ci].t))}】</span>` : ''}${esc(x.q.q)}</p>
         <div class="mctl">
-          <button class="mbtn" onclick="memHint(${k})">首字提示</button>
-          <button class="mbtn" onclick="memStep(${k})">显示下一句</button>
-          <button class="mbtn" onclick="memAll(${k})">显示全文</button>
-          <button class="mbtn ${isLearned(RC.ci,k)?'done':''}" onclick="toggleLearned(${k})">${isLearned(RC.ci,k)?'✓ 已背':'标记已背'}</button>
+          <button class="mbtn" onclick="memHint(${x.ci},${x.k})">首字提示</button>
+          <button class="mbtn" onclick="memStep(${x.ci},${x.k})">显示下一句</button>
+          <button class="mbtn" onclick="memAll(${x.ci},${x.k})">显示全文</button>
+          <button class="mbtn ${isLearned(x.ci,x.k)?'done':''}" onclick="toggleLearned(${x.ci},${x.k})">${isLearned(x.ci,x.k)?'✓ 已背':'标记已背'}</button>
         </div>
-        <div id="ans-${RC.ci}-${k}">${ansHTML(RC.ci,k)}</div>
+        <div id="ans-${x.ci}-${x.k}">${ansHTML(x.ci,x.k)}</div>
       </div>`).join('') : '<div class="empty">这个筛选下没有题目</div>'}
   </div>`;
 }
@@ -507,23 +516,23 @@ function ansHTML(ci,k){
   return `<div class="ans">${esc(txt)}${ref}</div>${tail}`;
 }
 
-function refreshAns(k){
-  const box = $('ans-' + RC.ci + '-' + k);
-  if (box) box.innerHTML = ansHTML(RC.ci, k);
+function refreshAns(ci,k){
+  const box = $('ans-' + ci + '-' + k);
+  if (box) box.innerHTML = ansHTML(ci, k);
 }
-function memHint(k){ memOf(RC.ci+'|'+k).mode = 'hint'; refreshAns(k); }
-function memStep(k){
-  const m = memOf(RC.ci+'|'+k);
-  const total = sentences(DATA[RC.ci].e[k].a).length;
+function memHint(ci,k){ memOf(ci+'|'+k).mode = 'hint'; refreshAns(ci,k); }
+function memStep(ci,k){
+  const m = memOf(ci+'|'+k);
+  const total = sentences(DATA[ci].e[k].a).length;
   const cur = (m.mode === 'part') ? m.n : 0;
   m.mode = 'part';
   m.n = Math.min(cur + 1, total);
   if (!m.n) m.n = 1;
-  refreshAns(k);
+  refreshAns(ci,k);
 }
-function memAll(k){ const m = memOf(RC.ci+'|'+k); m.mode = 'all'; refreshAns(k); }
-function toggleLearned(k){
-  const key = RC.ci + '|' + k;
+function memAll(ci,k){ const m = memOf(ci+'|'+k); m.mode = 'all'; refreshAns(ci,k); }
+function toggleLearned(ci,k){
+  const key = ci + '|' + k;
   const p = ST.learned.indexOf(key);
   if (p>=0) ST.learned.splice(p,1); else ST.learned.push(key);
   save(); render();
