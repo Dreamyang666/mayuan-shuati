@@ -422,7 +422,7 @@ function renderSummary(){
 }
 
 /* ================= 背主观题（辅助背诵） ================= */
-let RC = {ci: (DATA.findIndex(c=>c.e && c.e.length) >= 0 ? DATA.findIndex(c=>c.e && c.e.length) : 0), filter:'all'};
+let RC = {ci: (DATA.findIndex(c=>c.e && c.e.length) >= 0 ? DATA.findIndex(c=>c.e && c.e.length) : 0), filter:'all', shuffle:false, order:null};
 const MEM = {};
 
 function memOf(key){
@@ -431,11 +431,31 @@ function memOf(key){
 }
 function isLearned(ci,k){ return ST.learned.indexOf(ci + '|' + k) >= 0; }
 
+function shuffleIdx(n){
+  const a = Array.from({length:n}, (_,i)=>i);
+  for (let i = n-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function toggleShuffle(){
+  RC.shuffle = !RC.shuffle;
+  RC.order = RC.shuffle ? shuffleIdx(((DATA[RC.ci].e)||[]).length) : null;
+  render();
+}
+function reshuffle(){
+  RC.order = shuffleIdx(((DATA[RC.ci].e)||[]).length);
+  render();
+}
+function pickChapter(i){
+  RC.ci = i; RC.filter = 'all'; RC.order = null;
+  render();
+}
 function renderRecite(){
   const c = DATA[RC.ci];
   const list = c.e || [];
   const learnedCount = list.filter((q,k)=>isLearned(RC.ci,k)).length;
-  const shown = list.map((q,k)=>({q,k}))
+  if (RC.shuffle && (!RC.order || RC.order.length !== list.length)) RC.order = shuffleIdx(list.length);
+  const order = RC.shuffle ? RC.order : list.map((_,k)=>k);
+  const shown = order.map(k=>({q:list[k], k}))
     .filter(x => RC.filter === 'all' || (RC.filter === 'unlearned' ? !isLearned(RC.ci,x.k) : isLearned(RC.ci,x.k)));
   const pct = list.length ? Math.round(learnedCount/list.length*100) : 0;
 
@@ -444,20 +464,23 @@ function renderRecite(){
     <div class="card">
       <h2>章节<em>点击切换</em></h2>
       <div class="chips">
-        ${DATA.map((cc,i)=>`<button class="chip sm ${RC.ci===i?'on':''} ${cc.e.length?'':'off'}" onclick="RC={ci:${i},filter:'all'};render()">${esc(shortChapter(cc.t))}</button>`).join('')}
+        ${DATA.map((cc,i)=>`<button class="chip sm ${RC.ci===i?'on':''} ${cc.e.length?'':'off'}" onclick="pickChapter(${i})">${esc(shortChapter(cc.t))}</button>`).join('')}
       </div>
       <div class="chips" style="margin-top:10px">
         <button class="chip sm ${RC.filter==='all'?'on':''}" onclick="setFilter('all')">全部</button>
         <button class="chip sm ${RC.filter==='unlearned'?'on':''}" onclick="setFilter('unlearned')">只看没背的</button>
         <button class="chip sm ${RC.filter==='learned'?'on':''}" onclick="setFilter('learned')">已背</button>
+        <button class="chip sm ${RC.shuffle?'on':''}" onclick="toggleShuffle()">乱序</button>
+        ${RC.shuffle ? `<button class="chip sm" onclick="reshuffle()">换一组顺序</button>` : ''}
       </div>
+      ${RC.shuffle ? '<p class="essay-tip" style="margin:8px 0 0">乱序模式：本章题目已打乱顺序，题号按乱序后的位置显示。</p>' : ''}
       <div class="bar-top" style="margin-top:14px"><span>本章背诵进度</span><span>${learnedCount} / ${list.length}</span></div>
       <div class="bar mem"><i style="width:${pct}%"></i></div>
       <p class="essay-tip">背法：先看题默背 → 点“首字提示”顺思路 → “逐句显示”核对每句 → 说全了再点“标记已背”。</p>
     </div>
-    ${shown.length ? shown.map(({q,k})=>`
+    ${shown.length ? shown.map(({q,k},p)=>`
       <div class="mcard">
-        <p class="mq">${k+1}. ${esc(q.q)}</p>
+        <p class="mq">${RC.shuffle ? p+1 : k+1}. ${esc(q.q)}</p>
         <div class="mctl">
           <button class="mbtn" onclick="memHint(${k})">首字提示</button>
           <button class="mbtn" onclick="memStep(${k})">显示下一句</button>
